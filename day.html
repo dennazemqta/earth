@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Земята говори</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    --accent: #7ec880;
+    --glow-color: rgba(126,200,128,0.09);
+    --bg: #0a0f0a;
+    --text: #edf2e8;
+    --muted: rgba(237,242,232,0.32);
+    --card-bg: rgba(237,242,232,0.04);
+
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow {
+    position: fixed;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse 7s ease-in-out infinite;
+    transition: background 0.9s ease;
+    background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.12); }
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .top-label {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .globe {
+    font-size: 1.1rem;
+    animation: sway 3.5s ease-in-out infinite;
+    display: inline-block;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50%       { transform: rotate(6deg); }
+  }
+
+  .label-text {
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+    transition: color 0.7s ease;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid rgba(237,242,232,0.08);
+    border-radius: 3px;
+    padding: 2.8rem 2.8rem;
+    width: 100%;
+    position: relative;
+    animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .card::before, .card::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-style: solid;
+    border-color: var(--accent);
+    opacity: 0.5;
+    transition: border-color 0.7s ease;
+  }
+  .card::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+  .card::after  { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(237,242,232,0.1);
+    background: rgba(237,242,232,0.05);
+    color: var(--accent);
+    margin-bottom: 1.6rem;
+    transition: color 0.7s ease;
+  }
+
+  .fact-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+    font-weight: 400;
+    line-height: 1.72;
+    color: var(--text);
+  }
+
+  .fact-text strong {
+    color: var(--accent);
+    font-weight: 700;
+    transition: color 0.7s ease;
+  }
+
+  .divider {
+    width: 28px;
+    height: 1.5px;
+    background: var(--accent);
+    opacity: 0.4;
+    margin: 1.8rem auto 1.2rem;
+    transition: background 0.7s ease;
+  }
+
+  .emoji-row {
+    font-size: 1.25rem;
+    opacity: 0.7;
+    letter-spacing: 0.15em;
+  }
+
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .counter {
+    font-size: 0.65rem;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .refresh-btn {
+    background: none;
+    border: 1px solid rgba(237,242,232,0.13);
+    border-radius: 2px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.8rem;
+    cursor: pointer;
+    transition: border-color 0.25s, color 0.25s, background 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .refresh-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(126,200,128,0.04);
+  }
+
+  .refresh-btn svg {
+    transition: transform 0.4s ease;
+    flex-shrink: 0;
+  }
+  .refresh-btn:hover svg { transform: rotate(180deg); }
+
+  footer {
+    position: fixed;
+    bottom: 1.3rem;
+    font-size: 0.57rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(237,242,232,0.16);
+    text-transform: uppercase;
+    z-index: 1;
+    text-align: center;
+    padding: 0 1rem;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 2rem 1.4rem; }
+    .bottom-row { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow" id="glow"></div>
+
+<div class="wrapper">
+  <div class="top-label">
+    <span class="globe">🌍</span>
+    <span class="label-text" id="top-label">Знаеше ли че</span>
+  </div>
+
+  <div class="card" id="card">
+    <div class="badge" id="fact-badge">Факт</div>
+    <p class="fact-text" id="fact-text"></p>
+    <div class="divider" id="divider"></div>
+    <div class="emoji-row" id="fact-emoji"></div>
+  </div>
+
+  <div class="bottom-row">
+    <span class="counter" id="counter"></span>
+    <button class="refresh-btn" onclick="nextFact()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M10.5 2A5.5 5.5 0 1 0 11 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M9 0.5L11 2.5L9 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Следващ факт
+    </button>
+  </div>
+</div>
+
+<footer>Земята ни говори — дали слушаме?</footer>
+
+<script>
+const facts = [
+  {
+    text: "Всяка година човечеството произвежда над <strong>2.1 милиарда тона</strong> битови отпадъци — достатъчно, за да запълни над 800 000 олимпийски плувни басейна.",
+    badge: "Отпадъци", emoji: "🗑️🌍",
+    accent: "#f4845f", glow: "rgba(244,132,95,0.10)"
+  },
+  {
+    text: "Само <strong>3%</strong> от водата на Земята е прясна. От нея, около <strong>две трети</strong> са заключени в ледници и полярни ледени шапки.",
+    badge: "Вода", emoji: "💧🏔️",
+    accent: "#5bc4f5", glow: "rgba(91,196,245,0.09)"
+  },
+  {
+    text: "Всяка минута в световния океан изтичат еквивалента на <strong>един камион боклук</strong>. Над 8 милиона тона пластмаса влизат в моретата всяка година.",
+    badge: "Замърсяване", emoji: "🌊🚛",
+    accent: "#f4845f", glow: "rgba(244,132,95,0.10)"
+  },
+  {
+    text: "Хранително-вкусовата промишленост използва около <strong>70%</strong> от всички прясна вода в света — само за напояване на посевите.",
+    badge: "Вода и Храна", emoji: "🌾💧",
+    accent: "#5bc4f5", glow: "rgba(91,196,245,0.09)"
+  },
+  {
+    text: "Дъждовните гори поглъщат около <strong>2.4 милиарда тона CO₂</strong> годишно — но всяка секунда се изсичат около 1.5 акра тропическа гора.",
+    badge: "Гори", emoji: "🌳⚡",
+    accent: "#7ec880", glow: "rgba(126,200,128,0.10)"
+  },
+  {
+    text: "Ако всички хора живееха като средностатистически американец, щяхме да се нуждаем от <strong>5 планети</strong> като Земята, за да поддържаме този начин на живот.",
+    badge: "Потребление", emoji: "🌍🌍",
+    accent: "#c9a84c", glow: "rgba(201,168,76,0.09)"
+  },
+  {
+    text: "Морският лед в Арктика се топи с около <strong>13% на десетилетие</strong>. Лятото в Арктика може да е напълно без лед до средата на този век.",
+    badge: "Климат", emoji: "🧊🌡️",
+    accent: "#5bc4f5", glow: "rgba(91,196,245,0.09)"
+  },
+  {
+    text: "Само <strong>9%</strong> от цялата пластмаса, произведена в света, е рециклирана. Останалите 91% са в сметища, реки, морета или природата.",
+    badge: "Пластмаса", emoji: "♻️❌",
+    accent: "#f4845f", glow: "rgba(244,132,95,0.10)"
+  },
+  {
+    text: "Производството на <strong>един килограм говеждо месо</strong> изисква около 15 000 литра вода — колкото душ всеки ден в продължение на <strong>3 години</strong>.",
+    badge: "Вода и Храна", emoji: "🥩💧",
+    accent: "#5bc4f5", glow: "rgba(91,196,245,0.09)"
+  },
+  {
+    text: "Нивата на CO₂ в атмосферата са по-високи сега, отколкото са били в който и да е момент от последните <strong>3 милиона години</strong>.",
+    badge: "Климат", emoji: "🌫️📈",
+    accent: "#c9a84c", glow: "rgba(201,168,76,0.09)"
+  },
+  {
+    text: "Около <strong>1 милион</strong> вида животни и растения са застрашени от изчезване — голяма част поради пряката дейност на човека.",
+    badge: "Биоразнообразие", emoji: "🦋🐘",
+    accent: "#7ec880", glow: "rgba(126,200,128,0.10)"
+  },
+  {
+    text: "Ако прясната вода на Земята се представи като 100 литра, достъпната за питейни нужди е по-малко от <strong>половин чаша</strong>.",
+    badge: "Вода", emoji: "🥛💧",
+    accent: "#5bc4f5", glow: "rgba(91,196,245,0.09)"
+  },
+  {
+    text: "Модната индустрия е отговорна за около <strong>10%</strong> от глобалните въглеродни емисии — повече от всички международни полети и морски превози заедно.",
+    badge: "Замърсяване", emoji: "👗✈️",
+    accent: "#f4845f", glow: "rgba(244,132,95,0.10)"
+  },
+  {
+    text: "Около <strong>една трета</strong> от цялата произведена храна в света се изхвърля — около 1.3 милиарда тона годишно, докато 820 милиона души гладуват.",
+    badge: "Храна", emoji: "🍎🗑️",
+    accent: "#c9a84c", glow: "rgba(201,168,76,0.09)"
+  },
+  {
+    text: "Земята е загубила над <strong>половината</strong> от дивата си природа само от 1970 г. насам — за по-малко от 55 години.",
+    badge: "Природа", emoji: "🌿📉",
+    accent: "#7ec880", glow: "rgba(126,200,128,0.10)"
+  },
+  {
+    text: "За производството на <strong>един смартфон</strong> са необходими над 70 различни суровини, много от които се добиват при разрушителни условия за природата.",
+    badge: "Технологии", emoji: "📱⛏️",
+    accent: "#c9a84c", glow: "rgba(201,168,76,0.09)"
+  },
+  {
+    text: "Слънчевата енергия, падаща върху Земята само за <strong>90 минути</strong>, е достатъчна да задоволи световното потребление на енергия за цяла година.",
+    badge: "Енергия", emoji: "☀️⚡",
+    accent: "#c9a84c", glow: "rgba(201,168,76,0.09)"
+  },
+  {
+    text: "Коралите покриват по-малко от <strong>1%</strong> от океанското дъно, но поддържат живота на над <strong>25%</strong> от всички морски видове.",
+    badge: "Океани", emoji: "🪸🐟",
+    accent: "#5bc4f5", glow: "rgba(91,196,245,0.09)"
+  },
+  {
+    text: "Световните самолетни полети изхвърлят в атмосферата около <strong>900 милиона тона CO₂</strong> годишно — около 2.5% от всички глобални емисии.",
+    badge: "Транспорт", emoji: "✈️🌫️",
+    accent: "#f4845f", glow: "rgba(244,132,95,0.10)"
+  },
+  {
+    text: "Едно дърво поглъща около <strong>22 кг CO₂</strong> на година. Само 1 трилион нови дървета биха могли да поемат две трети от всички емисии от промишлената революция.",
+    badge: "Решения", emoji: "🌱💚",
+    accent: "#7ec880", glow: "rgba(126,200,128,0.10)"
+  },
+];
+
+let lastIndex = -1;
+
+function applyTheme(fact) {
+  document.body.style.setProperty('--accent', fact.accent);
+  document.getElementById('glow').style.background =
+    `radial-gradient(circle, ${fact.glow} 0%, transparent 70%)`;
+}
+
+function nextFact() {
+  const card = document.getElementById('card');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = 'fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both';
+
+  let idx;
+  do { idx = Math.floor(Math.random() * facts.length); } while (idx === lastIndex && facts.length > 1);
+  lastIndex = idx;
+
+  const f = facts[idx];
+  document.getElementById('fact-text').innerHTML = f.text;
+  document.getElementById('fact-badge').textContent = f.badge;
+  document.getElementById('fact-emoji').textContent = f.emoji;
+  document.getElementById('counter').textContent = `${idx + 1} / ${facts.length}`;
+  applyTheme(f);
+}
+
+nextFact();
+</script>
+</body>
+</html>
